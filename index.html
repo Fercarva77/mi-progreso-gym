@@ -622,6 +622,23 @@
       </div>
       <button class="btn-primary" id="saveWeightBtn">Guardar peso</button>
     </div>
+    <!-- MEDIDAS -->
+    <div class="card">
+      <div class="card-title">Medidas (cm)</div>
+      <div class="row">
+        <input type="number" id="medCintura" placeholder="Cintura (ombligo)" inputmode="decimal" step="0.1">
+        <input type="number" id="medPecho" placeholder="Pecho" inputmode="decimal" step="0.1">
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <input type="number" id="medBrazo" placeholder="Brazo" inputmode="decimal" step="0.1">
+        <input type="number" id="medMuslo" placeholder="Muslo" inputmode="decimal" step="0.1">
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <input type="number" id="medGrasa" placeholder="% grasa (opcional)" inputmode="decimal" step="0.1">
+      </div>
+      <button class="btn-primary" id="saveMedidasBtn" style="margin-top:8px;">Guardar medidas</button>
+      <div id="medidasHist" style="margin-top:12px; font-size:13px;"></div>
+    </div>
     <div class="card">
       <div class="card-title">Resumen</div>
       <div class="stat-grid" id="weightStats"></div>
@@ -2016,6 +2033,21 @@ function getLastUsedSets(exerciseName, excludeKey) {
   return null;
 }
 
+function getLastFeelings(exerciseName, excludeKey) {
+  const past = DATA.workouts
+    .filter(w => w.key !== excludeKey && w.date < todayStr())
+    .sort((a,b)=> b.date.localeCompare(a.date));
+  for(const w of past) {
+    for(const momento of ['manana','tarde']) {
+      const sesion = w[momento];
+      if(sesion && sesion.exercises && sesion.exercises[exerciseName]) {
+        return (sesion.feelings && sesion.feelings[exerciseName]) || null;
+      }
+    }
+  }
+  return null;
+}
+
 function renderSessionBlock(dayKey, momento, momentoLabel, isToday) {
   const day = DATA.rutina[dayKey];
   const sesion = day[momento];
@@ -2062,7 +2094,7 @@ function renderSessionBlock(dayKey, momento, momentoLabel, isToday) {
         const imgUrl = findImage(nombreEj);
         const savedEx = savedSession.exercises?.[nombreEj] || [];
         const defEx = findEjercicioDef(nombreEj);
-        const totalSets = Math.max(savedEx.length, defEx.sets || 0);
+        const totalSets = savedEx.length > 0 ? savedEx.length : (defEx.sets || 0);
         const doneCount = savedEx.filter(s => s.done).length;
         const completed = totalSets > 0 && doneCount >= totalSets;
         const partial = doneCount > 0 && !completed;
@@ -2136,6 +2168,8 @@ function renderSessionBlock(dayKey, momento, momentoLabel, isToday) {
       let sets = saved;
       // Buscar última sesión real (no la de hoy) para referencia
       const lastUsedSets = getLastUsedSets(nombreEj, key);
+      const lastFeel = DATA.feelingEnabled !== false ? getLastFeelings(nombreEj, key) : null;
+      const FEEL_EMOJI = {facil:'😴', bien:'💪', forzado:'😤', limite:'🔥'};
       if(!sets) {
         if(lastUsedSets) { sets = lastUsedSets.map(s=>({peso:s.peso, reps:s.reps, done:false})); }
       }
@@ -2198,11 +2232,12 @@ function renderSessionBlock(dayKey, momento, momentoLabel, isToday) {
         <span style="font-size:11px; color:var(--text-muted); text-align:center;">Reps</span>
         <span style="font-size:10px; color:var(--danger); text-align:center; font-weight:600;">✓</span>
       </div>`;
-      const totalSeries = Math.max(sets.length, def.sets);
+      const totalSeries = sets.length > 0 ? sets.length : def.sets;
       for(let s=0; s<totalSeries; s++) {
         const sd = sets[s]||{peso:'',reps:'',done:false};
         const refSet = lastUsedSets && lastUsedSets[s];
-        const refTexto = refSet && refSet.peso ? `Última: ${refSet.peso}lb × ${refSet.reps||'?'}` : '';
+        const refFeel = lastFeel && lastFeel[s] ? FEEL_EMOJI[lastFeel[s]] : '';
+        const refTexto = refSet && refSet.peso ? `Última: ${refSet.peso}lb × ${refSet.reps||'?'}${refFeel ? ' · ' + refFeel : ''}` : '';
         html += `<div>
           <div class="sets-grid" data-set-row="${s}" data-momento="${momento}" data-ex="${exIdx}">
             <div class="set-num">${s+1}</div>
@@ -2532,12 +2567,14 @@ window.renderRoutine = function renderRoutine() {
         const dk = btn.dataset.day;
         const nombreEj = DATA.rutina[dk][mom].ejercicios[exIdx];
         const key = getTodayWorkoutKey(dk);
-        let w = DATA.workouts.find(w=>w.key===key);
-        const sets = w?.[mom]?.exercises?.[nombreEj] || [];
-        if(sets.length <= 1) { showToast("Mínimo 1 serie"); return; }
-        if(!confirm(`¿Eliminar la serie ${sets.length} de "${nombreEj}"?`)) return;
+        const nFilas = container.querySelectorAll(`.sets-grid[data-momento="${mom}"][data-ex="${exIdx}"]`).length;
+        if(nFilas <= 1) { showToast("Mínimo 1 serie"); return; }
+        if(!confirm(`¿Eliminar la serie ${nFilas} de "${nombreEj}"?`)) return;
         autoGuardarRutina();
-        w[mom].exercises[nombreEj].pop();
+        let w = DATA.workouts.find(w=>w.key===key);
+        const sets = w?.[mom]?.exercises?.[nombreEj];
+        if(!sets || sets.length <= 1) { showToast("Mínimo 1 serie"); return; }
+        sets.pop();
         saveData(DATA);
         renderRoutine();
       });
@@ -2635,7 +2672,42 @@ document.getElementById('saveWeightBtn').addEventListener('click',()=>{
   showToast("Peso guardado ✓"); renderPesoView();
 });
 
+document.getElementById('saveMedidasBtn').addEventListener('click',()=>{
+  const g = id => { const v=parseFloat(document.getElementById(id).value); return isNaN(v)?null:v; };
+  const e = {date:todayStr(), cintura:g('medCintura'), pecho:g('medPecho'), brazo:g('medBrazo'), muslo:g('medMuslo'), grasa:g('medGrasa')};
+  if(e.cintura===null && e.pecho===null && e.brazo===null && e.muslo===null && e.grasa===null){ showToast("Ingresa al menos una medida"); return; }
+  if(!DATA.medidas) DATA.medidas = [];
+  const idx = DATA.medidas.findIndex(m=>m.date===e.date);
+  if(idx>=0) {
+    const prev = DATA.medidas[idx];
+    ['cintura','pecho','brazo','muslo','grasa'].forEach(k=>{ if(e[k]===null) e[k]=prev[k]??null; });
+    DATA.medidas[idx] = e;
+  } else DATA.medidas.push(e);
+  DATA.medidas.sort((a,b)=>a.date.localeCompare(b.date));
+  saveData(DATA);
+  ['medCintura','medPecho','medBrazo','medMuslo','medGrasa'].forEach(id=>document.getElementById(id).value='');
+  showToast("Medidas guardadas ✓"); renderMedidas();
+});
+
+function renderMedidas() {
+  const box = document.getElementById('medidasHist');
+  if(!box) return;
+  const list = [...(DATA.medidas||[])].sort((a,b)=>b.date.localeCompare(a.date));
+  if(list.length===0){ box.innerHTML = '<div class="empty-state">Aún no hay medidas registradas.</div>'; return; }
+  const f = v => v===null||v===undefined ? '–' : v;
+  box.innerHTML = list.slice(0,8).map((m,i)=>{
+    const prev = list[i+1];
+    let d = '';
+    if(m.cintura!=null && prev && prev.cintura!=null) {
+      const x = Math.round((m.cintura-prev.cintura)*10)/10;
+      d = ` <span style="color:${x<=0?'var(--success)':'var(--danger)'};">(${x>0?'+':''}${x})</span>`;
+    }
+    return `<div style="padding:6px 0; border-top:1px solid var(--border);"><b>${formatDate(m.date)}</b> · cintura ${f(m.cintura)}${d} · pecho ${f(m.pecho)} · brazo ${f(m.brazo)} · muslo ${f(m.muslo)}${m.grasa!=null?` · ${m.grasa}% grasa`:''}</div>`;
+  }).join('');
+}
+
 function renderPesoView() {
+  renderMedidas();
   const stats=document.getElementById('weightStats');
   const weights=DATA.weights;
   if(weights.length===0){stats.innerHTML=`<div class="empty-state" style="grid-column:1/-1">Aún no hay registros de peso.</div>`;return;}
@@ -3962,6 +4034,11 @@ function exportarTodo() {
   rows.push(['=== PESO CORPORAL ===']);
   rows.push(['Fecha', 'Libras', 'Kilos']);
   [...DATA.weights].sort((a,b)=>a.date.localeCompare(b.date)).forEach(p => rows.push([p.date, p.lbs, p.kg]));
+  rows.push([]);
+
+  rows.push(['=== MEDIDAS (cm) ===']);
+  rows.push(['Fecha', 'Cintura', 'Pecho', 'Brazo', 'Muslo', '% grasa']);
+  [...(DATA.medidas||[])].sort((a,b)=>a.date.localeCompare(b.date)).forEach(m => rows.push([m.date, m.cintura??'', m.pecho??'', m.brazo??'', m.muslo??'', m.grasa??'']));
   rows.push([]);
 
   rows.push(['=== NUTRICIÓN ===']);
