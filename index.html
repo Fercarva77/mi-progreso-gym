@@ -728,6 +728,7 @@
       <div style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">Elige la semana que quieres exportar (lunes a domingo).</div>
       <select id="exportSemanaSelect" style="margin-bottom:10px;"></select>
       <button class="btn-primary" id="exportBtn">&#128190; Exportar semana a Excel</button>
+      <button class="btn-primary" id="exportTodoBtn" style="margin-top:8px;">&#128190; Exportar todo el historial</button>
     </div>
   </div>
 
@@ -3949,6 +3950,55 @@ function exportarExcel() {
   a.click();
   URL.revokeObjectURL(url);
   showToast('Exportado ✓');
+}
+
+document.getElementById('exportTodoBtn')?.addEventListener('click', exportarTodo);
+
+function exportarTodo() {
+  const rows = [];
+  rows.push(['HISTORIAL COMPLETO — CARVAJAL GYM']);
+  rows.push([]);
+
+  rows.push(['=== PESO CORPORAL ===']);
+  rows.push(['Fecha', 'Libras', 'Kilos']);
+  [...DATA.weights].sort((a,b)=>a.date.localeCompare(b.date)).forEach(p => rows.push([p.date, p.lbs, p.kg]));
+  rows.push([]);
+
+  rows.push(['=== NUTRICIÓN ===']);
+  rows.push(['Fecha', 'Proteína (g)', 'Calorías', 'Carbos (g)', 'Grasa (g)']);
+  Object.entries(NUTRI||{}).sort().forEach(([d, dia]) => {
+    const t = calcTotales(dia);
+    rows.push([d, t.prot, t.cal, t.carb, t.grasa]);
+  });
+  rows.push([]);
+
+  rows.push(['=== HIDRATACIÓN ===']);
+  rows.push(['Fecha', 'Litros']);
+  Object.entries(AGUA).sort().forEach(([d, v]) => rows.push([d, v.toFixed(2)]));
+  rows.push([]);
+
+  rows.push(['=== ENTRENAMIENTOS ===']);
+  rows.push(['Fecha', 'Ejercicio', 'Serie', 'Peso (lb)', 'Reps']);
+  [...DATA.workouts].sort((a,b)=>a.date.localeCompare(b.date)).forEach(w => {
+    ['manana','tarde'].forEach(m => {
+      const s = w[m];
+      if(!s || !s.exercises) return;
+      Object.entries(s.exercises).forEach(([nombre, sets]) => {
+        sets.forEach((x, i) => rows.push([w.date, nombre, i+1, x.peso||'', x.reps||'']));
+      });
+    });
+  });
+
+  const BOM = '﻿';
+  const csv = BOM + rows.map(row => row.map(cell=>`"${String(cell==null?'':cell).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'CarvajálGym_historial.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Historial exportado ✓');
 }
 
 // ===== NUTRICIÓN =====
