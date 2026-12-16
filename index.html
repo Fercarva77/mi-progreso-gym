@@ -4282,7 +4282,8 @@ function sembrarComidasGuardadas() {
     NUTRI_META.plantillasV3 = true;
     saveNutriMeta(NUTRI_META);
   }
-  if(NUTRI_META.plantillasV1) return;
+  // v4, repone las comidas guardadas que falten (no toca las que ya existen)
+  if(NUTRI_META.plantillasV1 && NUTRI_META.plantillasV4) return;
   NUTRI_META.plantillasV2 = true;
   const todos = getAllAlimentos();
   const mk = (nombre, cant) => {
@@ -4294,6 +4295,7 @@ function sembrarComidasGuardadas() {
   };
   const plantillas = [
     ['Desayuno de semana', [['Huevo entero',8], ['Animal 100% Whey (1 scoop)',1], ['Colágeno Vital Proteins (1 cucharada, 5 g, proteína incompleta)',1]]],
+    ['Desayuno de 4 huevos', [['Huevo entero',4], ['Animal 100% Whey (1 scoop)',1], ['Colágeno Vital Proteins (1 cucharada, 5 g, proteína incompleta)',1]]],
     ['11 am (2 huevos duros)', [['Huevo entero',2]]],
     ['Almuerzo de semana', [['Pechuga de pollo cocida',200], ['Porotos negros Aldi (lata, etiqueta)',200]]],
     ['Yogurt de la tarde', [['Yogurt griego light Great Value (150 g)',1]]],
@@ -4308,6 +4310,7 @@ function sembrarComidasGuardadas() {
   });
   NUTRI_META.plantillasV1 = true;
   NUTRI_META.plantillasV3 = true;
+  NUTRI_META.plantillasV4 = true;
   saveNutriMeta(NUTRI_META);
 }
 sembrarComidasGuardadas();
