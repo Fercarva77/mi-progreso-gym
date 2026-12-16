@@ -935,6 +935,20 @@
       <button class="btn-primary" id="nutriAgregarBtn">+ Agregar</button>
     </div>
 
+    <!-- COMIDAS GUARDADAS -->
+    <div class="card">
+      <div class="card-title">Comidas guardadas</div>
+      <div class="row">
+        <select id="comidaGuardadaSel"></select>
+      </div>
+      <button class="btn-primary" id="comidaGuardadaAddBtn">+ Agregar a la comida elegida arriba</button>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn-ghost btn-small" id="comidaGuardarBtn" style="flex:1;">💾 Guardar la comida elegida arriba</button>
+        <button class="btn-ghost btn-small" id="comidaGuardadaDelBtn" style="color:var(--danger);">Eliminar</button>
+      </div>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:8px;">Para guardar una nueva, agrega sus alimentos arriba y toca "Guardar la comida elegida arriba".</div>
+    </div>
+
     <!-- COMIDAS DEL DÍA -->
     <div class="card">
       <div class="card-title">Comidas de hoy</div>
@@ -4110,10 +4124,13 @@ const BANCO_ALIMENTOS = {
     ["Pechuga de pavo", 29, 135, 0, 1],
     ["Camarones cocidos", 24, 99, 0.9, 1.1],
     ["Sardinas en lata", 25, 208, 0, 11],
+    {nombre:"Atún en agua (lata)", prot:29, cal:128, carb:0, grasa:1, cat:"carnes", esUnidades:true, pesoUnidad:110, unidadLabel:"lata"},
+    {nombre:"Sardinas (lata)", prot:25, cal:208, carb:0, grasa:11, cat:"carnes", esUnidades:true, pesoUnidad:90, unidadLabel:"lata"},
     ["Bacalao cocido", 23, 105, 0, 0.9],
   ],
   "lacteos": [
     {nombre:"Huevo entero", prot:13, cal:155, carb:1.1, grasa:11, cat:"lacteos", esUnidades:true, pesoUnidad:50, unidadLabel:"huevo"},
+    {nombre:"Yogurt griego light Great Value (150 g)", prot:8, cal:53.3, carb:5.3, grasa:0, cat:"lacteos", esUnidades:true, pesoUnidad:150, unidadLabel:"yogurt"},
     {nombre:"Clara de huevo", prot:11, cal:52, carb:0.7, grasa:0.2, cat:"lacteos", esUnidades:true, pesoUnidad:30, unidadLabel:"clara"},
     ["Leche entera", 3.4, 61, 4.8, 3.3],
     ["Leche descremada", 3.4, 34, 5, 0.1],
@@ -4141,6 +4158,10 @@ const BANCO_ALIMENTOS = {
     ["Papa cocida", 1.9, 87, 20, 0.1],
     ["Lentejas cocidas", 9, 116, 20, 0.4],
     ["Frijoles/porotos negros cocidos", 8.9, 132, 24, 0.5],
+    ["Porotos negros Aldi (lata, etiqueta)", 5.4, 76.9, 14.6, 0],
+    ["Great Northern Beans Aldi (lata, etiqueta)", 5.7, 89.4, 16.3, 0],
+    ["Cannellini Beans Aldi (lata, etiqueta)", 5.7, 82, 15.6, 0],
+    {nombre:"Porotos negros cocidos (taza)", prot:8.9, cal:132, carb:24, grasa:0.5, cat:"cereales", esUnidades:true, pesoUnidad:180, unidadLabel:"taza"},
     ["Garbanzos cocidos", 8.9, 164, 27, 2.6],
     ["Maíz cocido", 3.4, 96, 21, 1.5],
     ["Tortilla de maíz", 5.7, 218, 46, 2.7],
@@ -4164,7 +4185,10 @@ const BANCO_ALIMENTOS = {
     ["Coliflor cocida", 1.9, 25, 5, 0.3],
   ],
   "frutas": [
+    ["Piña en trozos en jugo Sweet Harvest (etiqueta)", 0, 57.1, 14.3, 0],
+    ["Mandarina en almíbar light Sweet Harvest (etiqueta)", 0.7, 57.1, 13.6, 0],
     {nombre:"Banana/plátano", prot:1.1, cal:89, carb:23, grasa:0.3, cat:"frutas", esUnidades:true, pesoUnidad:120, unidadLabel:"banana"},
+    {nombre:"Mandarina chica natural", prot:0.8, cal:53, carb:13.3, grasa:0.3, cat:"frutas", esUnidades:true, pesoUnidad:60, unidadLabel:"mandarina"},
     {nombre:"Manzana", prot:0.3, cal:52, carb:14, grasa:0.2, cat:"frutas", esUnidades:true, pesoUnidad:180, unidadLabel:"manzana"},
     {nombre:"Naranja", prot:0.9, cal:47, carb:12, grasa:0.1, cat:"frutas", esUnidades:true, pesoUnidad:150, unidadLabel:"naranja"},
     ["Fresas", 0.8, 32, 7.7, 0.3],
@@ -4179,12 +4203,26 @@ const BANCO_ALIMENTOS = {
     ["Proteína whey (genérico)", 75, 370, 8, 4],
     ["Proteína whey isolada", 90, 360, 3, 1],
     ["Creatina monohidrato", 0, 0, 0, 0],
+    {nombre:"Animal 100% Whey (1 scoop)", prot:71.4, cal:392.9, carb:7.1, grasa:7.1, cat:"suplementos", esUnidades:true, pesoUnidad:28, unidadLabel:"scoop"},
+    {nombre:"Colágeno Vital Proteins (20 g, proteína incompleta)", prot:90, cal:350, carb:0, grasa:0, cat:"suplementos", esUnidades:true, pesoUnidad:20, unidadLabel:"porción"},
     ["Caseína en polvo", 80, 370, 4, 2],
     ["Proteína vegana (guisante)", 70, 360, 10, 6],
     ["BCAA en polvo", 50, 200, 0, 0],
     ["Barra proteica (promedio)", 20, 200, 20, 5],
   ],
   "otros": [
+    {nombre:"Azúcar rubia, 1 cucharada", prot:0, cal:387, carb:100, grasa:0, cat:"otros", esUnidades:true, pesoUnidad:12, unidadLabel:"cucharada"},
+    {nombre:"Café negro sin azúcar (taza)", prot:0.1, cal:0.4, carb:0, grasa:0, cat:"otros", esUnidades:true, pesoUnidad:240, unidadLabel:"taza"},
+    {nombre:"Completo chileno (aprox.)", prot:6.0, cal:200.0, carb:14.0, grasa:13.2, cat:"otros", esUnidades:true, pesoUnidad:250, unidadLabel:"completo"},
+    {nombre:"Empanada de queso frita (aprox.)", prot:9.17, cal:291.67, carb:23.33, grasa:18.33, cat:"otros", esUnidades:true, pesoUnidad:120, unidadLabel:"empanada"},
+    {nombre:"Empanada de pollo (aprox.)", prot:10.77, cal:253.85, carb:23.08, grasa:13.08, cat:"otros", esUnidades:true, pesoUnidad:130, unidadLabel:"empanada"},
+    {nombre:"Sopaipilla (aprox.)", prot:5.71, cal:314.29, carb:40.0, grasa:14.29, cat:"otros", esUnidades:true, pesoUnidad:70, unidadLabel:"sopaipilla"},
+    {nombre:"Pizza de pepperoni, 1 porción (aprox.)", prot:11.82, cal:272.73, carb:30.91, grasa:11.82, cat:"otros", esUnidades:true, pesoUnidad:110, unidadLabel:"porción"},
+    {nombre:"Summit Cola, lata 12 fl oz (aprox.)", prot:0.0, cal:39.44, carb:10.99, grasa:0.0, cat:"otros", esUnidades:true, pesoUnidad:355, unidadLabel:"lata"},
+    {nombre:"Pepsi, lata 12 fl oz (aprox.)", prot:0.0, cal:42.25, carb:11.55, grasa:0.0, cat:"otros", esUnidades:true, pesoUnidad:355, unidadLabel:"lata"},
+    {nombre:"Pisco, 1 trago de 1,5 oz (aprox.)", prot:0.0, cal:220.45, carb:0.0, grasa:0.0, cat:"otros", esUnidades:true, pesoUnidad:44, unidadLabel:"trago"},
+    {nombre:"Cerveza, lata 12 fl oz (aprox.)", prot:0.45, cal:42.25, carb:3.66, grasa:0.0, cat:"otros", esUnidades:true, pesoUnidad:355, unidadLabel:"lata"},
+    {nombre:"Jack and Coke, 1 vaso (aprox.)", prot:0.0, cal:72.92, carb:7.5, grasa:0.0, cat:"otros", esUnidades:true, pesoUnidad:240, unidadLabel:"vaso"},
     ["Aceite de oliva", 0, 884, 0, 100],
     ["Aceite vegetal", 0, 884, 0, 100],
     ["Mantequilla de maní", 25, 588, 20, 50],
@@ -4199,18 +4237,71 @@ const BANCO_ALIMENTOS = {
 };
 
 function loadNutri() {
-  try { const r=localStorage.getItem(NUTRI_KEY); if(r) return JSON.parse(r); } catch(e){}
-  return {};
+  let local = {};
+  try { const r=localStorage.getItem(NUTRI_KEY); if(r) local = JSON.parse(r); } catch(e){}
+  // Lo guardado en Firebase (DATA.nutri) gana por fecha; lo local que falte se conserva
+  const merged = Object.assign({}, local, (DATA && DATA.nutri) || {});
+  if(DATA) DATA.nutri = merged;
+  return merged;
 }
-function saveNutri(d) { localStorage.setItem(NUTRI_KEY, JSON.stringify(d)); }
+function saveNutri(d) {
+  localStorage.setItem(NUTRI_KEY, JSON.stringify(d));
+  DATA.nutri = d;
+  saveData(DATA);
+}
 function loadNutriMeta() {
-  try { const r=localStorage.getItem(NUTRI_META_KEY); if(r) return JSON.parse(r); } catch(e){}
-  return { protMeta:180, calMeta:2500, alimentosCustom:[] };
+  let local = {};
+  try { const r=localStorage.getItem(NUTRI_META_KEY); if(r) local = JSON.parse(r); } catch(e){}
+  const meta = Object.assign({ protMeta:180, calMeta:2500, alimentosCustom:[], comidasGuardadas:[] }, local, (DATA && DATA.nutriMeta) || {});
+  if(DATA) DATA.nutriMeta = meta;
+  return meta;
 }
-function saveNutriMeta(d) { localStorage.setItem(NUTRI_META_KEY, JSON.stringify(d)); }
+function saveNutriMeta(d) {
+  localStorage.setItem(NUTRI_META_KEY, JSON.stringify(d));
+  DATA.nutriMeta = d;
+  saveData(DATA);
+}
 
 let NUTRI = loadNutri();
 let NUTRI_META = loadNutriMeta();
+
+// Comidas guardadas de partida (solo una vez), con lo que Fabián come de lunes a viernes
+function sembrarComidasGuardadas() {
+  // v2, el almuerzo pasa a usar los porotos con los datos de la etiqueta
+  if(NUTRI_META.plantillasV1 && !NUTRI_META.plantillasV2) {
+    const idx = (NUTRI_META.comidasGuardadas||[]).findIndex(c => c.nombre === 'Almuerzo de semana' && c.items.some(i => i.nombre === 'Frijoles/porotos negros cocidos' && i.gramos === 200));
+    if(idx >= 0) NUTRI_META.comidasGuardadas.splice(idx, 1);
+    NUTRI_META.plantillasV1 = false;
+    NUTRI_META.plantillasV2 = true;
+  }
+  if(NUTRI_META.plantillasV1) return;
+  NUTRI_META.plantillasV2 = true;
+  const todos = getAllAlimentos();
+  const mk = (nombre, cant) => {
+    const a = todos.find(x => x.nombre === nombre);
+    if(!a) return null;
+    return a.esUnidades
+      ? {nombre:a.nombre, unidades:cant, pesoUnidad:a.pesoUnidad, unidadLabel:a.unidadLabel, esUnidades:true, prot:a.prot, cal:a.cal, carb:a.carb, grasa:a.grasa}
+      : {nombre:a.nombre, gramos:cant, prot:a.prot, cal:a.cal, carb:a.carb, grasa:a.grasa};
+  };
+  const plantillas = [
+    ['Desayuno de semana', [['Huevo entero',8], ['Animal 100% Whey (1 scoop)',1], ['Colágeno Vital Proteins (20 g, proteína incompleta)',1]]],
+    ['11 am (2 huevos duros)', [['Huevo entero',2]]],
+    ['Almuerzo de semana', [['Pechuga de pollo cocida',200], ['Porotos negros Aldi (lata, etiqueta)',200]]],
+    ['Yogurt de la tarde', [['Yogurt griego light Great Value (150 g)',1]]],
+    ['Cena con atún (lun, mié, vie)', [['Pechuga de pollo cocida',100], ['Atún en agua (lata)',1]]],
+    ['Cena con sardina (mar, jue)', [['Pechuga de pollo cocida',100], ['Sardinas (lata)',1]]]
+  ];
+  if(!NUTRI_META.comidasGuardadas) NUTRI_META.comidasGuardadas = [];
+  plantillas.forEach(([nombre, partes]) => {
+    if(NUTRI_META.comidasGuardadas.some(c => c.nombre === nombre)) return;
+    const items = partes.map(([n,c]) => mk(n,c)).filter(Boolean);
+    if(items.length === partes.length) NUTRI_META.comidasGuardadas.push({nombre, items});
+  });
+  NUTRI_META.plantillasV1 = true;
+  saveNutriMeta(NUTRI_META);
+}
+sembrarComidasGuardadas();
 
 function getAllAlimentos() {
   const lista = [];
@@ -4322,6 +4413,7 @@ function renderNutricion() {
   actualizarResumenNutri();
   renderNutriLista();
   renderNutriHistorial();
+  renderComidasGuardadas();
 }
 
 function actualizarResumenNutri() {
@@ -4461,6 +4553,60 @@ document.getElementById('nuevoAlimBtn')?.addEventListener('click', () => {
   document.getElementById('nuevoAlimGrasa').value='';
   showToast('Alimento guardado ✓');
   renderNutricion();
+});
+
+function renderComidasGuardadas() {
+  const sel = document.getElementById('comidaGuardadaSel');
+  if(!sel) return;
+  const lista = NUTRI_META.comidasGuardadas || [];
+  sel.innerHTML = lista.length
+    ? lista.map((c,i)=>`<option value="${i}">${c.nombre}</option>`).join('')
+    : '<option value="">Aún no tienes comidas guardadas</option>';
+}
+
+document.getElementById('comidaGuardarBtn')?.addEventListener('click', () => {
+  const comida = document.getElementById('nutriComida').value;
+  const items = getNutriHoy()[comida] || [];
+  if(!items.length) { showToast('Primero agrega alimentos a esa comida de hoy'); return; }
+  const nombre = (prompt('Nombre para esta comida guardada (ej. Desayuno de semana)') || '').trim();
+  if(!nombre) return;
+  if(!NUTRI_META.comidasGuardadas) NUTRI_META.comidasGuardadas = [];
+  const copia = JSON.parse(JSON.stringify(items));
+  const ex = NUTRI_META.comidasGuardadas.findIndex(c=>c.nombre.toLowerCase()===nombre.toLowerCase());
+  if(ex >= 0) {
+    if(!confirm('Ya existe una comida con ese nombre. ¿Reemplazarla?')) return;
+    NUTRI_META.comidasGuardadas[ex] = {nombre, items:copia};
+  } else {
+    NUTRI_META.comidasGuardadas.push({nombre, items:copia});
+  }
+  saveNutriMeta(NUTRI_META);
+  renderComidasGuardadas();
+  showToast('Comida guardada ✓');
+});
+
+document.getElementById('comidaGuardadaAddBtn')?.addEventListener('click', () => {
+  const c = (NUTRI_META.comidasGuardadas || [])[parseInt(document.getElementById('comidaGuardadaSel').value)];
+  if(!c) { showToast('Elige una comida guardada'); return; }
+  const comida = document.getElementById('nutriComida').value;
+  const dia = getNutriHoy();
+  if(!dia[comida]) dia[comida] = [];
+  c.items.forEach(it => dia[comida].push(JSON.parse(JSON.stringify(it))));
+  NUTRI[todayStr()] = dia;
+  saveNutri(NUTRI);
+  showToast('Agregado ✓');
+  actualizarResumenNutri();
+  renderNutriLista();
+  renderNutriHistorial();
+});
+
+document.getElementById('comidaGuardadaDelBtn')?.addEventListener('click', () => {
+  const i = parseInt(document.getElementById('comidaGuardadaSel').value);
+  const c = (NUTRI_META.comidasGuardadas || [])[i];
+  if(!c) return;
+  if(!confirm(`¿Eliminar la comida guardada "${c.nombre}"?`)) return;
+  NUTRI_META.comidasGuardadas.splice(i, 1);
+  saveNutriMeta(NUTRI_META);
+  renderComidasGuardadas();
 });
 
 // ===== VISTA PLAN =====
