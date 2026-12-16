@@ -4204,7 +4204,7 @@ const BANCO_ALIMENTOS = {
     ["Proteína whey isolada", 90, 360, 3, 1],
     ["Creatina monohidrato", 0, 0, 0, 0],
     {nombre:"Animal 100% Whey (1 scoop)", prot:71.4, cal:392.9, carb:7.1, grasa:7.1, cat:"suplementos", esUnidades:true, pesoUnidad:28, unidadLabel:"scoop"},
-    {nombre:"Colágeno Vital Proteins (20 g, proteína incompleta)", prot:90, cal:350, carb:0, grasa:0, cat:"suplementos", esUnidades:true, pesoUnidad:20, unidadLabel:"porción"},
+    {nombre:"Colágeno Vital Proteins (1 cucharada, 5 g, proteína incompleta)", prot:90, cal:350, carb:0, grasa:0, cat:"suplementos", esUnidades:true, pesoUnidad:5, unidadLabel:"cucharada"},
     ["Caseína en polvo", 80, 370, 4, 2],
     ["Proteína vegana (guisante)", 70, 360, 10, 6],
     ["BCAA en polvo", 50, 200, 0, 0],
@@ -4274,6 +4274,14 @@ function sembrarComidasGuardadas() {
     NUTRI_META.plantillasV1 = false;
     NUTRI_META.plantillasV2 = true;
   }
+  // v3, el colágeno pasa a 1 cucharada (5 g) en las comidas guardadas
+  if(NUTRI_META.plantillasV1 && !NUTRI_META.plantillasV3) {
+    (NUTRI_META.comidasGuardadas||[]).forEach(c => (c.items||[]).forEach(i => {
+      if(i.nombre === 'Colágeno Vital Proteins (20 g, proteína incompleta)') { i.nombre = 'Colágeno Vital Proteins (1 cucharada, 5 g, proteína incompleta)'; i.pesoUnidad = 5; i.unidadLabel = 'cucharada'; }
+    }));
+    NUTRI_META.plantillasV3 = true;
+    saveNutriMeta(NUTRI_META);
+  }
   if(NUTRI_META.plantillasV1) return;
   NUTRI_META.plantillasV2 = true;
   const todos = getAllAlimentos();
@@ -4285,7 +4293,7 @@ function sembrarComidasGuardadas() {
       : {nombre:a.nombre, gramos:cant, prot:a.prot, cal:a.cal, carb:a.carb, grasa:a.grasa};
   };
   const plantillas = [
-    ['Desayuno de semana', [['Huevo entero',8], ['Animal 100% Whey (1 scoop)',1], ['Colágeno Vital Proteins (20 g, proteína incompleta)',1]]],
+    ['Desayuno de semana', [['Huevo entero',8], ['Animal 100% Whey (1 scoop)',1], ['Colágeno Vital Proteins (1 cucharada, 5 g, proteína incompleta)',1]]],
     ['11 am (2 huevos duros)', [['Huevo entero',2]]],
     ['Almuerzo de semana', [['Pechuga de pollo cocida',200], ['Porotos negros Aldi (lata, etiqueta)',200]]],
     ['Yogurt de la tarde', [['Yogurt griego light Great Value (150 g)',1]]],
@@ -4299,6 +4307,7 @@ function sembrarComidasGuardadas() {
     if(items.length === partes.length) NUTRI_META.comidasGuardadas.push({nombre, items});
   });
   NUTRI_META.plantillasV1 = true;
+  NUTRI_META.plantillasV3 = true;
   saveNutriMeta(NUTRI_META);
 }
 sembrarComidasGuardadas();
